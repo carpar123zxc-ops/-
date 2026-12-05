@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ҰстазLab — Мұғалімнің цифрлық көмекшісі</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tab-active {
+      background-color: #4f46e5;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+    .card-hover {
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md">
+            <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-lg tracking-tight text-slate-900">ҰстазLab</span>
+              <span class="hidden sm:inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">PRO</span>
+            </div>
+            <p class="text-xs text-slate-500 hidden sm:block">ҚМЖ, тапсырмалар, ойындар және мұғалім құралдары</p>
+          </div>
+        </div>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden md:flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl" id="desktopNav">
+          <button data-tab="kmj" class="nav-btn tab-active px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition">
+            <i data-lucide="book-open" class="w-4 h-4"></i>
+            <span>ҚМЖ</span>
+          </button>
+          <button data-tab="tasks" class="nav-btn text-slate-600 hover:text-slate-900 px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition">
+            <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+            <span>Тапсырмалар</span>
+          </button>
+          <button data-tab="games" class="nav-btn text-slate-600 hover:text-slate-900 px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition">
+            <i data-lucide="gamepad-2" class="w-4 h-4"></i>
+            <span>Ойындар</span>
+          </button>
+          <button data-tab="tools" class="nav-btn text-slate-600 hover:text-slate-900 px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition">
+            <i data-lucide="wrench" class="w-4 h-4"></i>
+            <span>Құралдар</span>
+          </button>
+        </nav>
+
+        <!-- Sound toggle & Mobile menu btn -->
+        <div class="flex items-center gap-2">
+          <button id="soundToggleBtn" title="Дыбысты қосу/өшіру" class="p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5 text-xs font-medium">
+            <i data-lucide="volume-2" class="w-4 h-4" id="soundIcon"></i>
+            <span class="hidden lg:inline" id="soundLabel">Дыбыс қосулы</span>
+          </button>
+          <button id="mobileMenuBtn" class="md:hidden p-2 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation -->
+      <div id="mobileNav" class="hidden md:hidden pb-3 pt-1 grid grid-cols-2 gap-2">
+        <button data-tab="kmj" class="nav-btn tab-active px-3 py-2 rounded-lg text-sm font-semibold flex items-center justify-center gap-2">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          <span>ҚМЖ</span>
+        </button>
+        <button data-tab="tasks" class="nav-btn bg-slate-100 text-slate-700 px-3 py-2 rounded-lg text-sm font-semibold flex items-center justify-center gap-2">
+          <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+          <span>Тапсырмалар</span>
+        </button>
+        <button data-tab="games" class="nav-btn bg-slate-100 text-slate-700 px-3 py-2 rounded-lg text-sm font-semibold flex items-center justify-center gap-2">
+          <i data-lucide="gamepad-2" class="w-4 h-4"></i>
+          <span>Ойындар</span>
+        </button>
+        <button data-tab="tools" class="nav-btn bg-slate-100 text-slate-700 px-3 py-2 rounded-lg text-sm font-semibold flex items-center justify-center gap-2">
+          <i data-lucide="wrench" class="w-4 h-4"></i>
+          <span>Құралдар</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- Hero Banner -->
+    <section class="mb-6 bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 rounded-2xl p-5 sm:p-6 text-white shadow-lg no-print">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Қош келдіңіз, Құрметті Ұстаз!</h1>
+          <p class="text-indigo-100 text-sm sm:text-base mt-1 max-w-2xl">
+            Тақырып бойынша дайын ҚМЖ үлгілері, деңгейлік тапсырмалар, сабақта қолданатын интерактивті ойындар және күнделікті пайдалы құралдар — барлығы бір платформада.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <div class="bg-white/15 backdrop-blur-sm rounded-xl px-3.5 py-2 text-center">
+            <div class="text-lg font-bold" id="statKmjCount">6</div>
+            <div class="text-[11px] text-indigo-100">Дайын ҚМЖ</div>
+          </div>
+          <div class="bg-white/15 backdrop-blur-sm rounded-xl px-3.5 py-2 text-center">
+            <div class="text-lg font-bold" id="statTaskCount">9</div>
+            <div class="text-[11px] text-indigo-100">Тапсырма</div>
+          </div>
+          <div class="bg-white/15 backdrop-blur-sm rounded-xl px-3.5 py-2 text-center">
+            <div class="text-lg font-bold">3</div>
+            <div class="text-[11px] text-indigo-100">Ойын түрі</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: ҚМЖ (Lesson Plans) -->
+    <section id="tab-kmj" class="tab-panel space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex flex-wrap items-center gap-2.5 flex-1">
+          <div class="relative flex-1 min-w-[200px]">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="kmjSearch" type="text" placeholder="Тақырып немесе мақсат бойынша іздеу..." class="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <select id="kmjSubjectFilter" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">Барлық пәндер</option>
+            <option value="Математика">Математика</option>
+            <option value="Қазақ әдебиеті">Қазақ әдебиеті</option>
+            <option value="Қазақ тілі">Қазақ тілі</option>
+            <option value="Информатика">Информатика</option>
+            <option value="Қазақ әдебиеті">Қазақ әдебиеті (11-сынып)</option>
+              <option value="Тарих">Қазақстан тарихы</option>
+            <option value="Биология">Биология</option>
+            <option value="Ағылшын тілі">Ағылшын тілі</option>
+          </select>
+          <select id="kmjGradeFilter" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">Барлық сыныптар</option>
+            <option value="5-сынып">5-сынып</option>
+            <option value="6-сынып">6-сынып</option>
+            <option value="7-сынып">7-сынып</option>
+            <option value="8-сынып">8-сынып</option>
+            <option value="9-сынып">9-сынып</option>
+            <option value="10-сынып">10-сынып</option>
+            <option value="11-сынып">11-сынып (ҚГБ)</option>
+          </select>
+        </div>
+        <button id="openNewKmjModalBtn" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl flex items-center justify-center gap-2 transition shrink-0">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>Жаңа ҚМЖ қосу</span>
+        </button>
+      </div>
+
+      <!-- KMJ Cards Grid -->
+      <div id="kmjGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- TAB 2: Тапсырмалар (Tasks Bank) -->
+    <section id="tab-tasks" class="tab-panel hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex flex-wrap items-center gap-2.5 flex-1">
+          <div class="relative flex-1 min-w-[200px]">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="taskSearch" type="text" placeholder="Тапсырма тақырыбын іздеу..." class="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <select id="taskSubjectFilter" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">Барлық пәндер</option>
+            <option value="Математика">Математика</option>
+            <option value="Қазақ әдебиеті">Қазақ әдебиеті</option>
+            <option value="Қазақ тілі">Қазақ тілі</option>
+            <option value="Информатика">Информатика</option>
+            <option value="Қазақ әдебиеті">Қазақ әдебиеті (11-сынып)</option>
+              <option value="Тарих">Қазақстан тарихы</option>
+            <option value="Биология">Биология</option>
+            <option value="Ағылшын тілі">Ағылшын тілі</option>
+          </select>
+          <select id="taskLevelFilter" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">Барлық деңгей</option>
+            <option value="A">А деңгейі (Жеңіл)</option>
+            <option value="B">В деңгейі (Орташа)</option>
+            <option value="C">С деңгейі (Күрделі)</option>
+          </select>
+        </div>
+        <button id="openNewTaskModalBtn" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl flex items-center justify-center gap-2 transition shrink-0">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>Тапсырма қосу</span>
+        </button>
+      </div>
+
+      <!-- Tasks Grid -->
+      <div id="tasksGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- TAB 3: Ойындар (Interactive Classroom Games) -->
+    <section id="tab-games" class="tab-panel hidden space-y-5">
+      <!-- Game Selector Pills -->
+      <div class="flex flex-wrap gap-2 bg-white p-3 rounded-2xl border border-slate-200 shadow-sm">
+        <button data-game="quiz" class="game-switch-btn bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition">
+          <i data-lucide="zap" class="w-4 h-4"></i>
+          <span>1. Сұрақ-Жауап Викторинасы</span>
+        </button>
+        <button data-game="wheel" class="game-switch-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition">
+          <i data-lucide="disc" class="w-4 h-4"></i>
+          <span>2. Сәттілік дөңгелегі</span>
+        </button>
+        <button data-game="memory" class="game-switch-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition">
+          <i data-lucide="layout-grid" class="w-4 h-4"></i>
+          <span>3. Терминдер жұбын тап</span>
+        </button>
+      </div>
+
+      <!-- Game 1: Quiz Battle -->
+      <div id="game-quiz" class="game-panel bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Сұрақ-Жауап Викторинасы</h2>
+            <p class="text-sm text-slate-500">Пәнді таңдап, сыныппен бірге жылдамдыққа жарысыңыз</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="quizCategorySelect" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white">
+              <option value="all">Аралас сұрақтар</option>
+              <option value="Математика">Математика</option>
+              <option value="Қазақ әдебиеті">Қазақ әдебиеті</option>
+            <option value="Қазақ тілі">Қазақ тілі</option>
+              <option value="Қазақ әдебиеті">Қазақ әдебиеті (11-сынып)</option>
+              <option value="Тарих">Қазақстан тарихы</option>
+              <option value="Информатика">Информатика</option>
+            </select>
+            <button id="startQuizBtn" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl transition">
+              Бастау
+            </button>
+          </div>
+        </div>
+
+        <div id="quizBody" class="mt-6">
+          <div class="text-center py-10 text-slate-500">
+            <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+              <i data-lucide="trophy" class="w-8 h-8"></i>
+            </div>
+            <p class="font-semibold text-slate-700">Викторинаны бастау үшін «Бастау» батырмасын басыңыз</p>
+            <p class="text-sm mt-1">Әр сұраққа 15 секунд уақыт беріледі</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game 2: Spin the Wheel -->
+      <div id="game-wheel" class="game-panel hidden bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-7 flex flex-col items-center">
+            <div class="relative flex items-center justify-center w-full max-w-[360px]">
+              <!-- Pointer -->
+              <div class="absolute -top-3 z-10 w-0 h-0 border-l-[14px] border-l-transparent border-r-[14px] border-r-transparent border-t-[24px] border-t-rose-600 drop-shadow"></div>
+              <canvas id="wheelCanvas" width="360" height="360" class="max-w-full h-auto"></canvas>
+            </div>
+            <button id="spinWheelBtn" class="mt-4 px-8 py-3 bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 text-white font-bold rounded-xl shadow-md transition transform active:scale-95 flex items-center gap-2">
+              <i data-lucide="play" class="w-5 h-5"></i>
+              <span>Айналдыру!</span>
+            </button>
+            <div id="wheelResultBox" class="mt-4 min-h-[48px] flex items-center justify-center">
+              <span class="text-sm text-slate-500">Нәтиже осы жерде шығады</span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 space-y-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+            <h3 class="font-bold text-slate-900">Дөңгелек секторларын баптау</h3>
+            <p class="text-xs text-slate-500">Оқушы есімдерін, тапсырма түрлерін немесе бонустарды жазыңыз (әр жол — бөлек сектор):</p>
+            <textarea id="wheelItemsInput" rows="8" class="w-full p-3 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">+2 балл бонус
+Сұраққа жауап бер
+Досыңа көмек сұра
+Үй тапсырмасынан босатылу
+Тақтаға шығу
+Қайта айналдыру
+Келесі оқушыны таңдау
+5 балл сыйлық</textarea>
+            <div class="flex flex-wrap gap-2">
+              <button id="updateWheelBtn" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl transition">Дөңгелекті жаңарту</button>
+              <button id="loadStudentsToWheelBtn" class="px-4 py-2 bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-sm font-semibold rounded-xl transition">Оқушылар тізімін жүктеу</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game 3: Memory Match -->
+      <div id="game-memory" class="game-panel hidden bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Терминдер жұбын тап</h2>
+            <p class="text-sm text-slate-500">Термин мен оның мағынасын сәйкестендіріңіз</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <select id="memorySetSelect" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white">
+              <option value="informatics">Информатика терминдері</option>
+              <option value="english">Ағылшын тілі сөздері</option>
+              <option value="math">Математика ұғымдары</option>
+            </select>
+            <div class="text-sm font-semibold text-slate-700 bg-slate-100 px-3 py-2 rounded-xl">
+              Қадам: <span id="memoryMoves">0</span>
+            </div>
+            <button id="restartMemoryBtn" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl transition">
+              Қайта бастау
+            </button>
+          </div>
+        </div>
+        <div id="memoryGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Мұғалім құралдары (Teacher Utilities) -->
+    <section id="tab-tools" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+      <!-- Tool 1: Random Student Picker & Group Maker -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <i data-lucide="users" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-900">Кездейсоқ таңдау және Топқа бөлу</h3>
+            <p class="text-xs text-slate-500">Оқушыларды тақтаға шақыру немесе шағын топтар құру</p>
+          </div>
+        </div>
+
+        <div>
+          <label class="text-xs font-semibold text-slate-600 block mb-1">Оқушылар тізімі (әр есімді жаңа жолға жазыңыз):</label>
+          <textarea id="studentsListInput" rows="5" class="w-full p-3 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">Әлихан Нұрланұлы
+Айзере Серікқызы
+Нұрсұлтан Бақытжан
+Дана Ерланқызы
+Ерсұлтан Талғатұлы
+Медина Арманқызы
+Кәусар Дәуренқызы
+Рамазан Қайратұлы
+Санжар Маратұлы
+Аяулым Берікқызы</textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="pickRandomStudentBtn" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl flex items-center gap-1.5 transition">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>Кездейсоқ таңдау</span>
+          </button>
+          <div class="flex items-center gap-1.5 ml-auto">
+            <label for="groupCountSelect" class="text-xs font-semibold text-slate-600">Топ саны:</label>
+            <select id="groupCountSelect" class="px-2.5 py-2 text-sm border border-slate-200 rounded-xl bg-white">
+              <option value="2">2 топ</option>
+              <option value="3" selected>3 топ</option>
+              <option value="4">4 топ</option>
+              <option value="5">5 топ</option>
+            </select>
+            <button id="splitGroupsBtn" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl transition">
+              Топқа бөлу
+            </button>
+          </div>
+        </div>
+
+        <div id="studentToolOutput" class="bg-slate-50 border border-slate-200 rounded-xl p-4 min-h-[76px] flex items-center justify-center text-sm text-slate-500">
+          Таңдау немесе топқа бөлу нәтижесі осында шығады
+        </div>
+      </div>
+
+      <!-- Tool 2: Classroom Timer -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between space-y-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+            <i data-lucide="timer" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-900">Сабақ таймері</h3>
+            <p class="text-xs text-slate-500">Топтық жұмыс, тест немесе сергіту сәтіне арналған таймер</p>
+          </div>
+        </div>
+
+        <div class="text-center py-4 bg-slate-900 text-white rounded-2xl">
+          <div id="timerDisplay" class="text-5xl sm:text-6xl font-extrabold tracking-wider font-mono">05:00</div>
+          <div id="timerStatus" class="text-xs text-slate-400 mt-1">Дайын</div>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-2">
+          <button data-min="1" class="timer-preset-btn px-3 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 rounded-lg">1 мин</button>
+          <button data-min="3" class="timer-preset-btn px-3 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 rounded-lg">3 мин</button>
+          <button data-min="5" class="timer-preset-btn px-3 py-1.5 text-xs font-semibold bg-indigo-100 text-indigo-700 rounded-lg">5 мин</button>
+          <button data-min="10" class="timer-preset-btn px-3 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 rounded-lg">10 мин</button>
+          <button data-min="15" class="timer-preset-btn px-3 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 rounded-lg">15 мин</button>
+        </div>
+
+        <div class="flex items-center justify-center gap-2">
+          <button id="timerStartBtn" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl flex items-center gap-1.5 transition">
+            <i data-lucide="play" class="w-4 h-4"></i>
+            <span>Бастау</span>
+          </button>
+          <button id="timerPauseBtn" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold rounded-xl flex items-center gap-1.5 transition">
+            <i data-lucide="pause" class="w-4 h-4"></i>
+            <span>Кідірту</span>
+          </button>
+          <button id="timerResetBtn" class="px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-semibold rounded-xl flex items-center gap-1.5 transition">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            <span>Қайтару</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tool 3: 10-Point Grade & BJB/TJB Calculator -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <i data-lucide="calculator" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-900">Бағалау калькуляторы (10 балл / БЖБ / ТЖБ)</h3>
+            <p class="text-xs text-slate-500">Тоқсандық және формативті бағаны жылдам есептеу</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-semibold text-slate-600 block mb-1">Жинаған балл:</label>
+            <input id="calcEarned" type="number" min="0" value="16" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600 block mb-1">Максималды балл:</label>
+            <input id="calcMax" type="number" min="1" value="20" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+        </div>
+
+        <div id="calcResultBox" class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+          <div>
+            <div class="text-xs text-emerald-700 font-semibold">Пайыздық көрсеткіш</div>
+            <div class="text-2xl font-extrabold text-emerald-900" id="calcPercent">80%</div>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-emerald-700 font-semibold">10 балдық шкала / Баға</div>
+            <div class="text-lg font-bold text-emerald-900" id="calcGradeText">8 балл («4» — Жақсы)</div>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 space-y-2">
+          <div class="text-xs font-bold text-slate-700">Тоқсандық баға есептегіш (ФО 25% + БЖБ 25% + ТЖБ 50%)</div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="text-[11px] text-slate-500">ФО орташа (%)</label>
+              <input id="termFo" type="number" min="0" max="100" value="85" class="w-full px-2.5 py-1.5 text-sm border border-slate-200 rounded-lg" />
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-500">БЖБ орташа (%)</label>
+              <input id="termBjb" type="number" min="0" max="100" value="80" class="w-full px-2.5 py-1.5 text-sm border border-slate-200 rounded-lg" />
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-500">ТЖБ (%)</label>
+              <input id="termTjb" type="number" min="0" max="100" value="90" class="w-full px-2.5 py-1.5 text-sm border border-slate-200 rounded-lg" />
+            </div>
+          </div>
+          <div class="text-sm font-semibold text-indigo-700 bg-indigo-50 px-3 py-2 rounded-xl flex justify-between items-center">
+            <span>Тоқсандық қорытынды:</span>
+            <span id="termResult">86.3% — «5» (Өте жақсы)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tool 4: Traffic Light Reflection Board -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+              <i data-lucide="traffic-cone" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-slate-900">«Бағдаршам» рефлексия тақтасы</h3>
+              <p class="text-xs text-slate-500">Сабақ соңында оқушылардың түсіну деңгейін белгілеңіз</p>
+            </div>
+          </div>
+          <button id="resetReflectionBtn" class="text-xs font-semibold text-slate-500 hover:text-slate-800 px-2.5 py-1 rounded-lg bg-slate-100">Тазалау</button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <button data-color="green" class="reflection-btn p-4 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-200 text-center transition">
+            <div class="w-8 h-8 rounded-full bg-emerald-500 mx-auto mb-2 shadow"></div>
+            <div class="text-xs font-bold text-emerald-900">Толық түсіндім</div>
+            <div class="text-2xl font-extrabold text-emerald-700 mt-1" id="refGreenCount">0</div>
+          </button>
+          <button data-color="yellow" class="reflection-btn p-4 rounded-2xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-200 text-center transition">
+            <div class="w-8 h-8 rounded-full bg-amber-400 mx-auto mb-2 shadow"></div>
+            <div class="text-xs font-bold text-amber-900">Сұрақтарым бар</div>
+            <div class="text-2xl font-extrabold text-amber-700 mt-1" id="refYellowCount">0</div>
+          </button>
+          <button data-color="red" class="reflection-btn p-4 rounded-2xl bg-rose-50 hover:bg-rose-100 border-2 border-rose-200 text-center transition">
+            <div class="w-8 h-8 rounded-full bg-rose-500 mx-auto mb-2 shadow"></div>
+            <div class="text-xs font-bold text-rose-900">Қиын болды</div>
+            <div class="text-2xl font-extrabold text-rose-700 mt-1" id="refRedCount">0</div>
+          </button>
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs text-slate-500 mb-1">
+            <span>Сыныптың игеру көрсеткіші</span>
+            <span id="refSummaryText">0 оқушы белгіледі</span>
+          </div>
+          <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden flex">
+            <div id="refBarGreen" class="bg-emerald-500 h-full transition-all" style="width: 0%"></div>
+            <div id="refBarYellow" class="bg-amber-400 h-full transition-all" style="width: 0%"></div>
+            <div id="refBarRed" class="bg-rose-500 h-full transition-all" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- KMJ Detail Modal -->
+  <div id="kmjModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <span id="modalKmjMeta" class="text-xs font-semibold text-indigo-600 uppercase tracking-wider"></span>
+          <h3 id="modalKmjTitle" class="text-lg font-bold text-slate-900"></h3>
+        </div>
+        <button id="closeKmjModalBtn" class="p-2 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modalKmjContent" class="p-6 overflow-y-auto space-y-4 text-sm text-slate-700"></div>
+      <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-end gap-2">
+        <button id="copyKmjBtn" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl flex items-center gap-1.5 transition">
+          <i data-lucide="copy" class="w-4 h-4"></i>
+          <span>Мәтінді көшіру</span>
+        </button>
+        <button id="downloadKmjBtn" class="px-4 py-2 bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-sm font-semibold rounded-xl flex items-center gap-1.5 transition">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>Файл ретінде жүктеу (.txt)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- New KMJ Modal -->
+  <div id="newKmjModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900">Жаңа ҚМЖ қосу</h3>
+        <button id="closeNewKmjModalBtn" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="newKmjForm" class="space-y-3 text-sm">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">Пән</label>
+            <select id="newKmjSubject" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+              <option value="Математика">Математика</option>
+              <option value="Қазақ әдебиеті">Қазақ әдебиеті</option>
+            <option value="Қазақ тілі">Қазақ тілі</option>
+              <option value="Информатика">Информатика</option>
+              <option value="Қазақ әдебиеті">Қазақ әдебиеті (11-сынып)</option>
+              <option value="Тарих">Қазақстан тарихы</option>
+              <option value="Биология">Биология</option>
+              <option value="Ағылшын тілі">Ағылшын тілі</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">Сынып</label>
+            <select id="newKmjGrade" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+              <option value="5-сынып">5-сынып</option>
+              <option value="6-сынып">6-сынып</option>
+              <option value="7-сынып">7-сынып</option>
+              <option value="8-сынып">8-сынып</option>
+              <option value="9-сынып">9-сынып</option>
+              <option value="10-сынып">10-сынып</option>
+            <option value="11-сынып">11-сынып (ҚГБ)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">Сабақ тақырыбы</label>
+          <input id="newKmjTitle" required type="text" placeholder="Мысалы: Жай бөлшектерді қосу" class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+        </div>
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">Оқу мақсаты (ОМ)</label>
+          <input id="newKmjObjective" required type="text" placeholder="Мысалы: 5.1.2.17 бөлімдері бірдей бөлшектерді қосу" class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+        </div>
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">Сабақтың барысы (қысқаша)</label>
+          <textarea id="newKmjSteps" required rows="3" placeholder="Басы: Ой шақыру. Ортасы: Топтық тапсырма. Соңы: Кері байланыс..." class="w-full px-3 py-2 border border-slate-200 rounded-xl"></textarea>
+        </div>
+        <button type="submit" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl transition">Сақтау</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- New Task Modal -->
+  <div id="newTaskModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900">Жаңа тапсырма қосу</h3>
+        <button id="closeNewTaskModalBtn" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="newTaskForm" class="space-y-3 text-sm">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">Пән</label>
+            <select id="newTaskSubject" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+              <option value="Математика">Математика</option>
+              <option value="Қазақ әдебиеті">Қазақ әдебиеті</option>
+            <option value="Қазақ тілі">Қазақ тілі</option>
+              <option value="Информатика">Информатика</option>
+              <option value="Қазақ әдебиеті">Қазақ әдебиеті (11-сынып)</option>
+              <option value="Тарих">Қазақстан тарихы</option>
+              <option value="Биология">Биология</option>
+              <option value="Ағылшын тілі">Ағылшын тілі</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">Деңгей</label>
+            <select id="newTaskLevel" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+              <option value="A">А деңгейі (Жеңіл)</option>
+              <option value="B">В деңгейі (Орташа)</option>
+              <option value="C">С деңгейі (Күрделі)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">Тапсырма атауы</label>
+          <input id="newTaskTitle" required type="text" placeholder="Мысалы: Теңдеуді шешу" class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+        </div>
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">Тапсырма шарты</label>
+          <textarea id="newTaskBody" required rows="3" placeholder="Тапсырма мәтіні..." class="w-full px-3 py-2 border border-slate-200 rounded-xl"></textarea>
+        </div>
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">Дұрыс жауабы / Дескриптор</label>
+          <input id="newTaskAnswer" required type="text" placeholder="Мысалы: x = 12" class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+        </div>
+        <button type="submit" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl transition">Қосу</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-sm font-medium flex items-center gap-2">
+    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastText">Орындалды</span>
+  </div>
+
+  <script>
+    // ---------- State & Initial Data ----------
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function playTone(freq = 520, duration = 0.12, type = 'sine') {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    const defaultKmjList = [
+      {
+        id: 'kmj-lit-1',
+        subject: 'Қазақ әдебиеті',
+        grade: '11-сынып',
+        textbook: 'Г. Орда, С. Дәрібаев («Мектеп»)',
+        title: 'С. Сейфуллин «Сыр сандық» өлеңі',
+        objective: '11.1.2.1 әдеби шығармадағы көтерілген мәселелерді қазіргі өмірмен байланыстырып, ұлттық мүдде тұрғысынан ашу.',
+        lessonGoal: 'Оқушылар «Сыр сандық» өлеңіндегі адал достық пен жанама достық бейнесін талдап, адамгершілік құндылықтарды бүгінгі күнмен байланыстырады.',
+        stages: {
+          start: '«Сыр сандық» сөзінің мағынасын ашу («Сыр» және «Сандық» ассоциациясы). Жем іздеген жанама дос пен нағыз дос туралы ой шақыру (6 мин).',
+          middle: 'Топтық жұмыс: 1-топ — өлең идеясын бүгінгі күнмен байланыстыру; 2-топ — сатылай кешенді талдау (лирика, 21 шумақ, 84 тармақ); 3-топ — «Досқа айтылар сыр» монологы (26 мин).',
+          end: '«Сұрақ-жауап» стратегиясы (Нағыз достықты өмірде қалай танимыз?). «Бағдаршам» рефлексиясы (8 мин).'
+        },
+        criteria: 'Шығармадағы негізгі ойды анықтайды; өлең жолдарынан дәлел келтіреді; сатылай кешенді талдау жасайды.'
+      },
+      {
+        id: 'kmj-lit-2',
+        subject: 'Қазақ әдебиеті',
+        grade: '11-сынып',
+        textbook: 'Г. Орда, С. Дәрібаев («Мектеп»)',
+        title: 'І. Есенберлин «Қаһар» романы',
+        objective: '11.3.1.1 шығарманы ғаламдық тақырыптармен салыстырып, тарихи және көркемдік құндылығын бағалау.',
+        lessonGoal: '«Қаһар» романындағы Кенесары Қасымұлы бастаған ұлт-азаттық көтерілістің тарихи сипатын, романның көркемдік-эстетикалық құндылығын талдайды.',
+        stages: {
+          start: '«Сұрақтар жауыны» әдісі: Кенесары тұлғасы және «Қаһар» атауының мәні. 1837–1847 жж. көтеріліс кестесін толтыру (7 мин).',
+          middle: 'Жұптық/топтық жұмыс: Роман үзіндісін оқып, патша өкіметі мен Кенесары мақсатын салыстыру. «Ұлттық мүдде» ұғымы төңірегінде цитаталармен дәлелдеу (25 мин).',
+          end: 'Қысқа әдеби эссе тезисін жазу. Өзара бағалау және кері байланыс (8 мин).'
+        },
+        criteria: 'Романдағы тарихи шындық пен көркемдік шешімді ажыратады; үзіндіден нақты дәлел келтіреді.'
+      },
+      {
+        id: 'kmj-lit-3',
+        subject: 'Қазақ әдебиеті',
+        grade: '11-сынып',
+        textbook: 'Г. Орда, С. Дәрібаев («Мектеп»)',
+        title: 'А. Сүлейменов «Бесатар» повесі',
+        objective: '11.2.2.1 шығармадағы авторлық идеяның өмір шындығымен байланысын айқындау.',
+        lessonGoal: '1916 жылғы оқиғалар аясындағы Төрехан мен Крейгель бейнелері арқылы автордың психологизм шеберлігін талдайды.',
+        stages: {
+          start: '1916 жылғы ұлт-азаттық қозғалыс туралы тарихи шолу. Повесть атауына болжам жасау (6 мин).',
+          middle: 'Кейіпкерлер жүйесіне талдау (Төрехан, Иноземцев, Крейгель). «Екі жақты күнделік» әдісімен мәтіннен символдық детальдарды табу (26 мин).',
+          end: 'Шығармашылық қорытынды: «Тарих тағылымы» 3 сөйлемдік түйін (8 мин).'
+        },
+        criteria: 'Авторлық позицияны анықтайды; кейіпкерлер іс-әрекетіне психологиялық баға береді.'
+      },
+      {
+        id: 'kmj-1',
+        subject: 'Математика',
+        grade: '5-сынып',
+        title: 'Жай бөлшектерді қосу және азайту',
+        objective: '5.1.2.17 бөлімдері бірдей және әртүрлі жай бөлшектерді қосу мен азайтуды орындау.',
+        lessonGoal: 'Оқушылар бөлімдері бірдей және әртүрлі жай бөлшектерді ортақ бөлімге келтіріп, қосу-азайту алгоритмін қолдана алады.',
+        stages: {
+          start: 'Ұйымдастыру, психологиялық ахуал («Жылы лебіз»). «Миға шабуыл» — пицца бөліктері арқылы бөлшектерді еске түсіру (5 мин).',
+          middle: 'Жұптық жұмыс: «Сәйкестендір» тапсырмасы. Топтық жұмыс: Деңгейлік А, В, С есептерін шығару және тақтада қорғау (25 мин).',
+          end: 'Қалыптастырушы бағалау (3 есеп). «Бағдаршам» әдісі арқылы рефлексия. Үйге тапсырма: №412 есеп (10 мин).'
+        },
+        criteria: 'Бөлшектерді ортақ бөлімге келтіреді; алымдарын дұрыс қосады/азайтады; жауабын қысқартады.'
+      },
+      {
+        id: 'kmj-2',
+        subject: 'Қазақ тілі',
+        grade: '7-сынып',
+        title: 'Етістіктің шақтары. Осы шақ және келер шақ',
+        objective: '7.4.4.1 етістіктің шақ түрлерін ажырату, сөйлемде орынды қолдану.',
+        lessonGoal: 'Мәтін ішінен нақ осы шақ, ауыспалы осы шақ және келер шақ етістіктерін тауып, стильдік қызметін түсіндіреді.',
+        stages: {
+          start: '«Адасқан сөздер» ойыны арқылы сабақ тақырыбын болжау. Оқу мақсатымен таныстыру (7 мин).',
+          middle: 'Мәтінмен жұмыс: «Болашақ мамандықтар» мәтінінен шақ тұлғаларын теріп жазу. «Төрт сөйлем» тәсілімен пікір жазу (25 мин).',
+          end: '«Бір ауыз сөз» рефлексиясы. Өзара бағалау (бас бармақ әдісі). Үй тапсырмасы (8 мин).'
+        },
+        criteria: 'Етістіктің шақтарын морфологиялық талдайды; жазба жұмысында шақ формаларын сауатты қолданады.'
+      },
+      {
+        id: 'kmj-3',
+        subject: 'Информатика',
+        grade: '8-сынып',
+        title: 'Python тілінде цикл операторлары (for, while)',
+        objective: '8.3.3.2 цикл операторларын пайдаланып программалар құру.',
+        lessonGoal: 'Оқушылар есеп шартына қарай for және while циклдарын таңдап, қарапайым алгоритмді кодқа айналдырады.',
+        stages: {
+          start: 'Kahoot/Викторина арқылы шартты операторды қайталау. Проблемалық сұрақ: «1-ден 100-ге дейін сандарды қалай тез шығарамыз?» (7 мин).',
+          middle: 'Практикалық жұмыс компьютерде: 1) Жұп сандарды шығару; 2) Сандар қосындысын есептеу; 3) Көбейту кестесі (25 мин).',
+          end: 'Кодты тексеру және өзара дебаггинг. «Екі жұлдыз, бір тілек» кері байланысы (8 мин).'
+        },
+        criteria: 'Цикл синтаксисін сақтайды; шексіз циклды болдырмайды; нәтижені экранға шығарады.'
+      },
+      {
+        id: 'kmj-4',
+        subject: 'Тарих',
+        grade: '6-сынып',
+        title: 'Қазақ хандығының құрылуы: Керей мен Жәнібек',
+        objective: '6.3.1.9 Қазақ хандығы құрылуының тарихи маңызын анықтау.',
+        lessonGoal: 'Қазақ хандығының құрылу алғышарттарын, Моғолстан мен Әбілқайыр хандығындағы саяси ахуалды талдайды.',
+        stages: {
+          start: 'Тарихи картамен жұмыс: Шу мен Талас өңірін көрсету. Тақырыпқа шығу (6 мин).',
+          middle: '«Фишбоун» (Балық қаңқасы) әдісі: Себептер, оқиғалар, нәтижелер. Дереккөзбен жұмыс (Мұхаммед Хайдар Дулати еңбегінен үзінді) (26 мин).',
+          end: '«Тарихи диктант» шағын тесті. Қорытындылау және бағалау (8 мин).'
+        },
+        criteria: 'Хандықтың құрылған жылы мен аумағын атайды; тарихи маңызын 3 дәлелмен сипаттайды.'
+      },
+      {
+        id: 'kmj-5',
+        subject: 'Биология',
+        grade: '9-сынып',
+        title: 'Митоз және мейоз үдерістерінің биологиялық маңызы',
+        objective: '9.2.2.1 митоз бен мейоз фазаларын салыстыру.',
+        lessonGoal: 'Жасуша бөлінуінің екі түрін сызба арқылы ажыратып, хромосома жиынтығының өзгеруін түсіндіреді.',
+        stages: {
+          start: '«Шындық па, жалған ба?» блиц-сауалнамасы (5 мин).',
+          middle: 'Модельдеу: Ермексаз немесе түрлі-түсті жіптермен митоз фазаларын құрастыру. Венн диаграммасы (25 мин).',
+          end: 'Биологиялық диктант және «БББ» (Білемін, Білдім, Білгім келеді) кестесі (10 мин).'
+        },
+        criteria: 'Митоз және мейоз фазаларын ретімен атайды; диплоидты және гаплоидты жиынтықты ажыратады.'
+      },
+      {
+        id: 'kmj-6',
+        subject: 'Ағылшын тілі',
+        grade: '10-сынып',
+        title: 'Artificial Intelligence & Future Careers',
+        objective: '10.4.2.1 understand specific information in texts on unfamiliar topics.',
+        lessonGoal: 'Students read an article on AI impact on jobs, extract key arguments, and participate in a mini-debate.',
+        stages: {
+          start: 'Warm-up: Show 3 tech images, elicit predictions using Future Simple / Going to (6 мин).',
+          middle: 'Reading task (Scanning & Skimming) + Vocabulary matching. Group debate: "Will AI replace teachers?" (26 мин).',
+          end: 'Exit ticket: 3 new words + 1 prediction sentence. Feedback (8 мин).'
+        },
+        criteria: 'Identifies 5+ key details from text; uses topic vocabulary accurately in speech.'
+      }
+    ];
+
+    const defaultTasksList = [
+      {
+        id: 't-lit-1',
+        subject: 'Қазақ әдебиеті',
+        level: 'A',
+        type: 'Оқулық тапсырмасы (Г. Орда)',
+        points: 3,
+        title: 'С. Сейфуллин «Сыр сандық»: Достық бейнесі',
+        body: 'Өлең үзіндісінен нағыз дос пен «жем іздеген жанама достың» басты айырмашылығын 2 мысалмен жазыңыз. «Сыр сандық» метафорасы нені білдіреді?',
+        answer: 'Нағыз дос — сыр түйінін түйісіп, жан дүниеңді (берік қойманы) ұғатын жан; жанама дос — пайда (жем) таусылса жалт беретін жалған дос. «Сыр сандық» — адамның ішкі жан дүниесі.'
+      },
+      {
+        id: 't-lit-2',
+        subject: 'Қазақ әдебиеті',
+        level: 'B',
+        type: 'Композициялық талдау',
+        points: 4,
+        title: 'І. Есенберлин «Қаһар»: Оқиғалар реті',
+        body: 'Романдағы негізгі оқиғаларды хронологиялық-композициялық ретімен орналастырыңыз: 1) Ожардың опасыздығы; 2) Ақ патша өкілдерінің батырлар хатын жауапсыз қалдыруы; 3) Қараөткел мен Жайық арасындағы ереуіл.',
+        answer: 'Дұрыс реті: 2) Хаттардың жауапсыз қалуы -> 3) Қараөткел мен Жайық арасындағы ереуіл -> 1) Ожардың опасыздығы.'
+      },
+      {
+        id: 't-lit-3',
+        subject: 'Қазақ әдебиеті',
+        level: 'C',
+        type: 'Әдеби эссе / Сыни талдау',
+        points: 5,
+        title: '«Қаһар» романындағы ұлттық мүдде',
+        body: '«Кенесары — өз заманының тәуелсіздік жолындағы күрескері» тақырыбында романнан кемінде 1 дәлел (эпизод) келтіре отырып, 60–80 сөздік шағын эссе жазыңыз.',
+        answer: 'Бағалау критерийі: Тарихи контекст (1837–1847 жж.), романнан нақты эпизод/кейіпкер (Кенесары, Наурызбай, Ағыбай), ұлттық мүддемен байланыс.'
+      },
+      {
+        id: 't-lit-4',
+        subject: 'Қазақ әдебиеті',
+        level: 'B',
+        type: 'Салыстырмалы талдау',
+        points: 4,
+        title: 'Қ. Аманжолов «Өзім туралы» және Т. Молдағалиев «Бауырлар»',
+        body: '11-сынып (ҚГБ, Г. Орда) оқулығы бойынша екі өлеңдегі лирикалық кейіпкердің уақыт пен болашақ алдындағы жауапкершілігін салыстырыңыз.',
+        answer: 'Қ. Аманжоловта — ақындық өр рух пен уақытқа үн қату; Т. Молдағалиевте — бауырластық, Отанға деген сағыныш пен адами жылулық.'
+      },
+      {
+        id: 't-1',
+        subject: 'Математика',
+        level: 'A',
+        type: 'Есептеу',
+        points: 3,
+        title: 'Бөлшектерді қосу',
+        body: 'Есептеңіз: 3/8 + 5/12. Жауабын қысқартылған бөлшек түрінде жазыңыз.',
+        answer: 'Ортақ бөлім 24: (9 + 10)/24 = 19/24.'
+      },
+      {
+        id: 't-2',
+        subject: 'Математика',
+        level: 'C',
+        type: 'Мәтінді есеп',
+        points: 5,
+        title: 'Жылдамдық пен уақыт',
+        body: 'Екі қаланың арасы 360 км. Пойыз жолдың 2/5 бөлігін 2 сағатта жүріп өтті. Пойыздың жылдамдығы қандай?',
+        answer: '360 * 2/5 = 144 км. Жылдамдық = 144 / 2 = 72 км/сағ.'
+      },
+      {
+        id: 't-3',
+        subject: 'Қазақ тілі',
+        level: 'B',
+        type: 'Талдау',
+        points: 4,
+        title: 'Синтаксистік талдау',
+        body: '«Бүгін оқушылар кітапханадан жаңа энциклопедия алды» сөйлемін сөйлем мүшелеріне талдаңыз.',
+        answer: 'Бүгін (пысықтауыш), оқушылар (бастауыш), кітапханадан (пысықтауыш/толықтауыш), жаңа (анықтауыш), энциклопедия (толықтауыш), алды (баяндауыш).'
+      },
+      {
+        id: 't-4',
+        subject: 'Информатика',
+        level: 'B',
+        type: 'Код жазу',
+        points: 4,
+        title: '1-ден 20-ға дейінгі жұп сандар',
+        body: 'Python тілінде for циклын қолданып, 1-ден 20-ға дейінгі барлық жұп сандарды экранға шығаратын код жазыңыз.',
+        answer: 'for i in range(2, 21, 2): print(i)'
+      },
+      {
+        id: 't-5',
+        subject: 'Тарих',
+        level: 'A',
+        type: 'Сәйкестендіру',
+        points: 3,
+        title: 'Тарихи тұлғалар мен жылдар',
+        body: 'Қазақ хандығының құрылуы (1465), Тәуке ханның билігі (1680-1715), Абылай ханның хан сайлануы (1771) оқиғаларын хронологиялық ретпен орналастырыңыз.',
+        answer: '1465 ж. -> 1680-1715 жж. -> 1771 ж.'
+      },
+      {
+        id: 't-6',
+        subject: 'Биология',
+        level: 'B',
+        type: 'Салыстыру',
+        points: 4,
+        title: 'Митоз және Мейоз',
+        body: 'Митоз нәтижесінде неше жасуша түзіледі және олардың хромосома жиынтығы қандай болады? Мейозбен басты айырмашылығын атаңыз.',
+        answer: 'Митозда 2 диплоидты (2n) жасуша, мейозда 4 гаплоидты (n) жасуша түзіледі.'
+      },
+      {
+        id: 't-7',
+        subject: 'Ағылшын тілі',
+        level: 'A',
+        type: 'Грамматика',
+        points: 3,
+        title: 'Present Perfect vs Past Simple',
+        body: 'Дұрыс нұсқаны таңдаңыз: "She ___ (finish) her project two hours ago." / "I ___ (never / see) such a smart robot."',
+        answer: '1) finished (Past Simple); 2) have never seen (Present Perfect).'
+      },
+      {
+        id: 't-8',
+        subject: 'Информатика',
+        level: 'C',
+        type: 'Логикалық есеп',
+        points: 5,
+        title: 'Екілік санау жүйесі',
+        body: 'Ондық 45 санын екілік санау жүйесіне аударып, ондағы «1» цифрларының санын табыңыз.',
+        answer: '45(10) = 101101(2). Төрт «1» цифры бар.'
+      },
+      {
+        id: 't-9',
+        subject: 'Қазақ тілі',
+        level: 'C',
+        type: 'Функционалдық сауаттылық',
+        points: 5,
+        title: 'Эссе тезисі',
+        body: '«Жасанды интеллект дәуіріндегі кітап оқудың маңызы» тақырыбына 2 дәлел келтіріп, 4-5 сөйлемнен тұратын тезис жазыңыз.',
+        answer: 'Бағалау критерийі: 2 нақты аргумент, стильдік бірізділік, орфографиялық сауаттылық.'
+      }
+    ];
+
+    let kmjList = [...defaultKmjList];
+    let tasksList = [...defaultTasksList];
+
+    try {
+      const savedKmj = localStorage.getItem('ustazlab_kmj');
+      const savedTasks = localStorage.getItem('ustazlab_tasks');
+      if (savedKmj) kmjList = JSON.parse(savedKmj);
+      if (savedTasks) tasksList = JSON.parse(savedTasks);
+    } catch (e) {}
+
+    function saveState() {
+      try {
+        localStorage.setItem('ustazlab_kmj', JSON.stringify(kmjList));
+        localStorage.setItem('ustazlab_tasks', JSON.stringify(tasksList));
+      } catch (e) {}
+      document.getElementById('statKmjCount').textContent = kmjList.length;
+      document.getElementById('statTaskCount').textContent = tasksList.length;
+    }
+
+    // ---------- Toast & Clipboard ----------
+    let toastTimeout = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Мәтін буферге көшірілді!')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Мәтін буферге көшірілді!');
+      } catch (e) {
+        showToast('Көшіру мүмкін болмады');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // ---------- Navigation ----------
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + tabId).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.classList.add('tab-active');
+          btn.classList.remove('text-slate-600', 'bg-slate-100', 'text-slate-700');
+        } else {
+          btn.classList.remove('tab-active');
+          btn.classList.add('text-slate-600');
+        }
+      });
+
+      document.getElementById('mobileNav').classList.add('hidden');
+      if (tabId === 'games') {
+        drawWheel();
+      }
+      playTone(600, 0.06);
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      document.getElementById('mobileNav').classList.toggle('hidden');
+    });
+
+    document.getElementById('soundToggleBtn').addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundLabel').textContent = soundEnabled ? 'Дыбыс қосулы' : 'Дыбыс өшірулі';
+      document.getElementById('soundIcon').setAttribute('data-lucide', soundEnabled ? 'volume-2' : 'volume-x');
+      lucide.createIcons();
+      if (soundEnabled) playTone(660, 0.1);
+    });
+
+    // ---------- KMJ Rendering & Modal ----------
+    let currentOpenKmj = null;
+
+    function renderKmj() {
+      const q = document.getElementById('kmjSearch').value.toLowerCase();
+      const subj = document.getElementById('kmjSubjectFilter').value;
+      const grade = document.getElementById('kmjGradeFilter').value;
+
+      const filtered = kmjList.filter(item => {
+        const matchQ = item.title.toLowerCase().includes(q) || item.objective.toLowerCase().includes(q);
+        const matchSubj = subj === 'all' || item.subject === subj;
+        const matchGrade = grade === 'all' || item.grade === grade;
+        return matchQ && matchSubj && matchGrade;
+      });
+
+      const grid = document.getElementById('kmjGrid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 bg-white rounded-2xl border border-slate-200 text-slate-500">Сұраныс бойынша ҚМЖ табылмады.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 card-hover flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700">${item.subject}</span>
+              <span class="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">${item.grade}</span>
+            </div>
+            ${item.textbook ? `<div class="text-[11px] font-medium text-violet-700 bg-violet-50 px-2 py-0.5 rounded-md inline-block mb-1.5">📖 ${item.textbook}</div>` : ""}
+            <h3 class="font-bold text-slate-900 text-base leading-snug mb-2">${item.title}</h3>
+            <p class="text-xs text-slate-600 line-clamp-3 mb-4"><strong class="text-slate-700">ОМ:</strong> ${item.objective}</p>
+          </div>
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+            <button onclick="openKmjModal('${item.id}')" class="flex-1 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold rounded-xl transition">
+              Толық ашу
+            </button>
+            <button onclick="quickCopyKmj('${item.id}')" title="Көшіру" class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function formatKmjText(item) {
+      return `ҚЫСҚА МЕРЗІМДІ ЖОСПАР (ҚМЖ)\nПән: ${item.subject} | Сынып: ${item.grade}\nТақырыбы: ${item.title}\n\nОқу мақсаты: ${item.objective}\nСабақ мақсаты: ${item.lessonGoal}\n\nСабақтың барысы:\n- Басы: ${item.stages.start}\n- Ортасы: ${item.stages.middle}\n- Соңы: ${item.stages.end}\n\nБағалау критерийі: ${item.criteria}`;
+    }
+
+    window.openKmjModal = function(id) {
+      const item = kmjList.find(x => x.id === id);
+      if (!item) return;
+      currentOpenKmj = item;
+      document.getElementById('modalKmjMeta').textContent = `${item.subject} • ${item.grade}`;
+      document.getElementById('modalKmjTitle').textContent = item.title;
+      document.getElementById('modalKmjContent').innerHTML = `
+        <div class="bg-indigo-50 p-3.5 rounded-xl border border-indigo-100">
+          <div class="text-xs font-bold text-indigo-800 uppercase mb-1">Оқу мақсаты (ОМ)</div>
+          <p class="text-slate-800">${item.objective}</p>
+        </div>
+        <div>
+          <div class="text-xs font-bold text-slate-500 uppercase mb-1">Сабақ мақсаты</div>
+          <p>${item.lessonGoal}</p>
+        </div>
+        <div class="space-y-2.5">
+          <div class="text-xs font-bold text-slate-500 uppercase">Сабақтың кезеңдері</div>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong>Сабақтың басы:</strong> ${item.stages.start}</div>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong>Сабақтың ортасы:</strong> ${item.stages.middle}</div>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong>Сабақтың соңы:</strong> ${item.stages.end}</div>
+        </div>
+        <div class="bg-emerald-50 p-3.5 rounded-xl border border-emerald-100">
+          <div class="text-xs font-bold text-emerald-800 uppercase mb-1">Бағалау критерийі</div>
+          <p class="text-slate-800">${item.criteria}</p>
+        </div>
+      `;
+      document.getElementById('kmjModal').classList.remove('hidden');
+    };
+
+    window.quickCopyKmj = function(id) {
+      const item = kmjList.find(x => x.id === id);
+      if (item) copyText(formatKmjText(item));
+    };
+
+    document.getElementById('closeKmjModalBtn').addEventListener('click', () => {
+      document.getElementById('kmjModal').classList.add('hidden');
+    });
+
+    document.getElementById('copyKmjBtn').addEventListener('click', () => {
+      if (currentOpenKmj) copyText(formatKmjText(currentOpenKmj));
+    });
+
+    document.getElementById('downloadKmjBtn').addEventListener('click', () => {
+      if (!currentOpenKmj) return;
+      const blob = new Blob([formatKmjText(currentOpenKmj)], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `KMJ_${currentOpenKmj.subject}_${currentOpenKmj.grade}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('ҚМЖ файлы жүктелді!');
+    });
+
+    document.getElementById('kmjSearch').addEventListener('input', renderKmj);
+    document.getElementById('kmjSubjectFilter').addEventListener('change', renderKmj);
+    document.getElementById('kmjGradeFilter').addEventListener('change', renderKmj);
+
+    // New KMJ Modal
+    document.getElementById('openNewKmjModalBtn').addEventListener('click', () => {
+      document.getElementById('newKmjModal').classList.remove('hidden');
+    });
+    document.getElementById('closeNewKmjModalBtn').addEventListener('click', () => {
+      document.getElementById('newKmjModal').classList.add('hidden');
+    });
+    document.getElementById('newKmjForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const newItem = {
+        id: 'kmj-' + Date.now(),
+        subject: document.getElementById('newKmjSubject').value,
+        grade: document.getElementById('newKmjGrade').value,
+        title: document.getElementById('newKmjTitle').value.trim(),
+        objective: document.getElementById('newKmjObjective').value.trim(),
+        lessonGoal: document.getElementById('newKmjObjective').value.trim(),
+        stages: {
+          start: 'Сабақтың басы: ' + document.getElementById('newKmjSteps').value.trim(),
+          middle: 'Негізгі бөлім: топтық және жеке тапсырмалар орындау.',
+          end: 'Рефлексия және қорытынды бағалау.'
+        },
+        criteria: 'Оқу мақсатына сәйкес тапсырмаларды орындайды.'
+      };
+      kmjList.unshift(newItem);
+      saveState();
+      renderKmj();
+      document.getElementById('newKmjForm').reset();
+      document.getElementById('newKmjModal').classList.add('hidden');
+      showToast('Жаңа ҚМЖ сәтті қосылды!');
+    });
+
+    // ---------- Tasks Bank ----------
+    function renderTasks() {
+      const q = document.getElementById('taskSearch').value.toLowerCase();
+      const subj = document.getElementById('taskSubjectFilter').value;
+      const lvl = document.getElementById('taskLevelFilter').value;
+
+      const filtered = tasksList.filter(t => {
+        const matchQ = t.title.toLowerCase().includes(q) || t.body.toLowerCase().includes(q);
+        const matchSubj = subj === 'all' || t.subject === subj;
+        const matchLvl = lvl === 'all' || t.level === lvl;
+        return matchQ && matchSubj && matchLvl;
+      });
+
+      const grid = document.getElementById('tasksGrid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 bg-white rounded-2xl border border-slate-200 text-slate-500">Тапсырмалар табылмады.</div>`;
+        return;
+      }
+
+      const levelColors = {
+        A: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        B: 'bg-amber-50 text-amber-700 border-amber-200',
+        C: 'bg-rose-50 text-rose-700 border-rose-200'
+      };
+
+      grid.innerHTML = filtered.map(t => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 card-hover flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">${t.subject}</span>
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-bold px-2 py-0.5 rounded-md border ${levelColors[t.level] || ''}">${t.level} деңгейі</span>
+                <span class="text-xs font-semibold text-indigo-600">${t.points} балл</span>
+              </div>
+            </div>
+            <h3 class="font-bold text-slate-900 text-base mb-1.5">${t.title}</h3>
+            <p class="text-sm text-slate-600 mb-3">${t.body}</p>
+            <div id="ans-${t.id}" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 mb-3">
+              <strong>Жауабы / Дескриптор:</strong> ${t.answer}
+            </div>
+          </div>
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+            <button onclick="toggleTaskAnswer('${t.id}')" class="flex-1 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition">
+              Жауабын көру
+            </button>
+            <button onclick="copyTaskText('${t.id}')" title="Тапсырманы көшіру" class="p-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl transition">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    window.toggleTaskAnswer = function(id) {
+      const el = document.getElementById('ans-' + id);
+      if (el) el.classList.toggle('hidden');
+    };
+
+    window.copyTaskText = function(id) {
+      const t = tasksList.find(x => x.id === id);
+      if (t) copyText(`${t.title} (${t.subject}, ${t.level} деңгейі, ${t.points} балл)\n${t.body}`);
+    };
+
+    document.getElementById('taskSearch').addEventListener('input', renderTasks);
+    document.getElementById('taskSubjectFilter').addEventListener('change', renderTasks);
+    document.getElementById('taskLevelFilter').addEventListener('change', renderTasks);
+
+    // New Task Modal
+    document.getElementById('openNewTaskModalBtn').addEventListener('click', () => {
+      document.getElementById('newTaskModal').classList.remove('hidden');
+    });
+    document.getElementById('closeNewTaskModalBtn').addEventListener('click', () => {
+      document.getElementById('newTaskModal').classList.add('hidden');
+    });
+    document.getElementById('newTaskForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const lvl = document.getElementById('newTaskLevel').value;
+      const newTask = {
+        id: 't-' + Date.now(),
+        subject: document.getElementById('newTaskSubject').value,
+        level: lvl,
+        type: 'Мұғалім тапсырмасы',
+        points: lvl === 'A' ? 3 : lvl === 'B' ? 4 : 5,
+        title: document.getElementById('newTaskTitle').value.trim(),
+        body: document.getElementById('newTaskBody').value.trim(),
+        answer: document.getElementById('newTaskAnswer').value.trim()
+      };
+      tasksList.unshift(newTask);
+      saveState();
+      renderTasks();
+      document.getElementById('newTaskForm').reset();
+      document.getElementById('newTaskModal').classList.add('hidden');
+      showToast('Тапсырма сәтті қосылды!');
+    });
+
+    // ---------- Games Switcher ----------
+    document.querySelectorAll('.game-switch-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const g = btn.dataset.game;
+        document.querySelectorAll('.game-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById('game-' + g).classList.remove('hidden');
+        document.querySelectorAll('.game-switch-btn').forEach(b => {
+          if (b.dataset.game === g) {
+            b.classList.add('bg-indigo-600', 'text-white');
+            b.classList.remove('bg-slate-100', 'text-slate-700');
+          } else {
+            b.classList.remove('bg-indigo-600', 'text-white');
+            b.classList.add('bg-slate-100', 'text-slate-700');
+          }
+        });
+        if (g === 'wheel') drawWheel();
+        if (g === 'memory' && document.getElementById('memoryGrid').children.length === 0) initMemoryGame();
+      });
+    });
+
+    // ---------- Game 1: Quiz Battle ----------
+    const quizQuestions = [
+      { cat: 'Қазақ әдебиеті', q: 'С. Сейфуллиннің «Сыр сандық» өлеңінде «жем таусылса жалт беретін» кім?', opts: ['Адал дос', 'Жанама дос', 'Бауыр', 'Жолаушы'], ans: 1 },
+      { cat: 'Қазақ әдебиеті', q: 'І. Есенберлиннің «Қаһар» романы қай трилогияның құрамына кіреді?', opts: ['Алтын Орда', 'Көшпенділер', 'Абай жолы', 'Қан мен тер'], ans: 1 },
+      { cat: 'Қазақ әдебиеті', q: '11-сынып ҚГБ «Қазақ әдебиеті» (Мектеп) оқулығының авторларының бірі кім?', opts: ['Г. Орда', 'А. Байтұрсынұлы', 'З. Қабдолов', 'Р. Нұрғали'], ans: 0 },
+      { cat: 'Математика', q: 'Үшбұрыштың ішкі бұрыштарының қосындысы неше градусқа тең?', opts: ['90°', '180°', '270°', '360°'], ans: 1 },
+      { cat: 'Математика', q: '144 санының квадрат түбірі нешеге тең?', opts: ['11', '12', '13', '14'], ans: 1 },
+      { cat: 'Қазақ тілі', q: 'Қазақ тілінде неше септік бар?', opts: ['5', '6', '7', '8'], ans: 2 },
+      { cat: 'Қазақ тілі', q: '«Кітапхана» сөзінде неше буын бар?', opts: ['3', '4', '5', '2'], ans: 1 },
+      { cat: 'Тарих', q: 'Қазақ хандығы қай жылы құрылды?', opts: ['1456 ж.', '1465 ж.', '1470 ж.', '1511 ж.'], ans: 1 },
+      { cat: 'Тарих', q: '«Жеті жарғы» заңдар жинағын қай хан қабылдады?', opts: ['Қасым хан', 'Есім хан', 'Тәуке хан', 'Абылай хан'], ans: 2 },
+      { cat: 'Информатика', q: '1 байтта неше бит бар?', opts: ['4 бит', '8 бит', '16 бит', '1024 бит'], ans: 1 },
+      { cat: 'Информатика', q: 'Python тілінде экранға мәтін шығару функциясы қайсы?', opts: ['input()', 'echo()', 'print()', 'write()'], ans: 2 }
+    ];
+
+    let activeQuiz = [];
+    let quizIdx = 0;
+    let quizScore = 0;
+    let quizTimer = null;
+    let quizTimeLeft = 15;
+
+    document.getElementById('startQuizBtn').addEventListener('click', () => {
+      const cat = document.getElementById('quizCategorySelect').value;
+      activeQuiz = (cat === 'all' ? [...quizQuestions] : quizQuestions.filter(x => x.cat === cat))
+        .sort(() => Math.random() - 0.5);
+      quizIdx = 0;
+      quizScore = 0;
+      renderQuizQuestion();
+    });
+
+    function renderQuizQuestion() {
+      clearInterval(quizTimer);
+      const box = document.getElementById('quizBody');
+      if (quizIdx >= activeQuiz.length) {
+        if (quizScore >= Math.ceil(activeQuiz.length / 2) && typeof confetti === 'function') {
+          confetti({ particleCount: 70, spread: 60, origin: { y: 0.7 } });
+        }
+        playTone(780, 0.25);
+        box.innerHTML = `
+          <div class="text-center py-8 space-y-3">
+            <div class="text-4xl font-extrabold text-indigo-600">${quizScore} / ${activeQuiz.length}</div>
+            <h3 class="text-xl font-bold text-slate-900">Викторина аяқталды!</h3>
+            <p class="text-sm text-slate-600">Тамаша нәтиже! Қайта ойнау үшін «Бастау» батырмасын басыңыз.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const item = activeQuiz[quizIdx];
+      quizTimeLeft = 15;
+
+      box.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+            <span>Сұрақ ${quizIdx + 1} / ${activeQuiz.length} • ${item.cat}</span>
+            <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700" id="quizTimerBadge">15 сек</span>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900">${item.q}</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${item.opts.map((opt, idx) => `
+              <button onclick="answerQuiz(${idx})" class="quiz-opt-btn text-left p-4 rounded-xl border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50 font-medium text-slate-800 transition">
+                <span class="font-bold text-indigo-600 mr-2">${String.fromCharCode(65 + idx)})</span>${opt}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      quizTimer = setInterval(() => {
+        quizTimeLeft--;
+        const badge = document.getElementById('quizTimerBadge');
+        if (badge) badge.textContent = quizTimeLeft + ' сек';
+        if (quizTimeLeft <= 0) {
+          clearInterval(quizTimer);
+          answerQuiz(-1);
+        }
+      }, 1000);
+    }
+
+    window.answerQuiz = function(selectedIdx) {
+      clearInterval(quizTimer);
+      const item = activeQuiz[quizIdx];
+      const btns = document.querySelectorAll('.quiz-opt-btn');
+      btns.forEach((b, i) => {
+        b.disabled = true;
+        if (i === item.ans) {
+          b.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900');
+        } else if (i === selectedIdx) {
+          b.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-900');
+        }
+      });
+
+      if (selectedIdx === item.ans) {
+        quizScore++;
+        playTone(680, 0.14);
+      } else {
+        playTone(240, 0.2, 'sawtooth');
+      }
+
+      setTimeout(() => {
+        quizIdx++;
+        renderQuizQuestion();
+      }, 950);
+    };
+
+    // ---------- Game 2: Spin the Wheel ----------
+    const wheelColors = ['#4f46e5', '#ec4899', '#10b981', '#f59e0b', '#06b6d4', '#8b5cf6', '#ef4444', '#14b8a6'];
+    let wheelAngle = 0;
+    let isSpinning = false;
+    let wheelAnimId = null;
+
+    function getWheelItems() {
+      return document.getElementById('wheelItemsInput').value
+        .split('\n')
+        .map(s => s.trim())
+        .filter(Boolean);
+    }
+
+    function drawWheel() {
+      const canvas = document.getElementById('wheelCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const items = getWheelItems();
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const radius = cx - 10;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (items.length === 0) return;
+
+      const slice = (Math.PI * 2) / items.length;
+      items.forEach((text, i) => {
+        const start = wheelAngle + i * slice;
+        const end = start + slice;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, start, end);
+        ctx.closePath();
+        ctx.fillStyle = wheelColors[i % wheelColors.length];
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + slice / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 13px Inter, sans-serif';
+        const label = text.length > 18 ? text.slice(0, 17) + '…' : text;
+        ctx.fillText(label, radius - 14, 5);
+        ctx.restore();
+      });
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 20, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.stroke();
+    }
+
+    document.getElementById('spinWheelBtn').addEventListener('click', () => {
+      if (isSpinning) return;
+      const items = getWheelItems();
+      if (items.length < 2) {
+        showToast('Кемінде 2 сектор енгізіңіз');
+        return;
+      }
+      isSpinning = true;
+      cancelAnimationFrame(wheelAnimId);
+      let velocity = 0.28 + Math.random() * 0.16;
+      const friction = 0.985;
+
+      function animate() {
+        wheelAngle += velocity;
+        velocity *= friction;
+        drawWheel();
+        if (velocity > 0.0025) {
+          wheelAnimId = requestAnimationFrame(animate);
+        } else {
+          isSpinning = false;
+          const slice = (Math.PI * 2) / items.length;
+          const normalized = ((-Math.PI / 2 - wheelAngle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+          const idx = Math.floor(normalized / slice) % items.length;
+          const winner = items[idx];
+          playTone(720, 0.22);
+          document.getElementById('wheelResultBox').innerHTML = `
+            <div class="px-5 py-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-900 font-bold text-base">
+              🎉 Нәтиже: ${winner}
+            </div>
+          `;
+        }
+      }
+      animate();
+    });
+
+    document.getElementById('updateWheelBtn').addEventListener('click', () => {
+      drawWheel();
+      showToast('Дөңгелек жаңартылды!');
+    });
+
+    document.getElementById('loadStudentsToWheelBtn').addEventListener('click', () => {
+      document.getElementById('wheelItemsInput').value = document.getElementById('studentsListInput').value;
+      drawWheel();
+      showToast('Оқушылар тізімі дөңгелекке жүктелді!');
+    });
+
+    // ---------- Game 3: Memory Match ----------
+    const memorySets = {
+      informatics: [
+        { id: 1, a: 'CPU', b: 'Процессор' },
+        { id: 2, a: 'RAM', b: 'Жедел жад' },
+        { id: 3, a: 'Algorithm', b: 'Қадамдар тізбегі' },
+        { id: 4, a: 'Bug', b: 'Бағдарлама қатесі' }
+      ],
+      english: [
+        { id: 1, a: 'Knowledge', b: 'Білім' },
+        { id: 2, a: 'Homework', b: 'Үй тапсырмасы' },
+        { id: 3, a: 'Success', b: 'Жетістік' },
+        { id: 4, a: 'Notebook', b: 'Дәптер' }
+      ],
+      math: [
+        { id: 1, a: 'Периметр', b: 'Қабырғалар қосындысы' },
+        { id: 2, a: 'Гипотенуза', b: 'Ең үлкен қабырға' },
+        { id: 3, a: 'Процент', b: 'Жүзден бір бөлік' },
+        { id: 4, a: 'Радиус', b: 'Диаметрдің жартысы' }
+      ]
+    };
+
+    let memCards = [];
+    let memFlipped = [];
+    let memMoves = 0;
+    let memLock = false;
+
+    function initMemoryGame() {
+      const key = document.getElementById('memorySetSelect').value;
+      const pairs = memorySets[key];
+      memCards = [];
+      pairs.forEach(p => {
+        memCards.push({ pairId: p.id, text: p.a });
+        memCards.push({ pairId: p.id, text: p.b });
+      });
+      memCards.sort(() => Math.random() - 0.5);
+      memFlipped = [];
+      memMoves = 0;
+      memLock = false;
+      document.getElementById('memoryMoves').textContent = '0';
+
+      const grid = document.getElementById('memoryGrid');
+      grid.innerHTML = memCards.map((c, idx) => `
+        <button onclick="flipMemoryCard(${idx})" id="mcard-${idx}" class="h-24 rounded-xl border-2 border-indigo-200 bg-indigo-50 hover:bg-indigo-100 font-semibold text-sm text-slate-800 flex items-center justify-center p-2 text-center transition">
+          <span class="text-indigo-500 text-xl font-bold">?</span>
+        </button>
+      `).join('');
+    }
+
+    window.flipMemoryCard = function(idx) {
+      if (memLock) return;
+      const btn = document.getElementById('mcard-' + idx);
+      if (btn.dataset.matched === '1' || memFlipped.includes(idx)) return;
+
+      btn.innerHTML = `<span>${memCards[idx].text}</span>`;
+      btn.classList.remove('bg-indigo-50');
+      btn.classList.add('bg-white', 'border-indigo-500');
+      memFlipped.push(idx);
+      playTone(500, 0.06);
+
+      if (memFlipped.length === 2) {
+        memMoves++;
+        document.getElementById('memoryMoves').textContent = memMoves;
+        const [i1, i2] = memFlipped;
+        if (memCards[i1].pairId === memCards[i2].pairId) {
+          document.getElementById('mcard-' + i1).dataset.matched = '1';
+          document.getElementById('mcard-' + i2).dataset.matched = '1';
+          document.getElementById('mcard-' + i1).classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-900');
+          document.getElementById('mcard-' + i2).classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-900');
+          memFlipped = [];
+          playTone(760, 0.15);
+
+          const allMatched = memCards.every((_, k) => document.getElementById('mcard-' + k).dataset.matched === '1');
+          if (allMatched) {
+            if (typeof confetti === 'function') confetti({ particleCount: 60, spread: 55, origin: { y: 0.7 } });
+            showToast(`Керемет! Барлық жұп ${memMoves} қадамда табылды!`);
+          }
+        } else {
+          memLock = true;
+          setTimeout(() => {
+            [i1, i2].forEach(k => {
+              const b = document.getElementById('mcard-' + k);
+              b.innerHTML = `<span class="text-indigo-500 text-xl font-bold">?</span>`;
+              b.classList.add('bg-indigo-50');
+              b.classList.remove('bg-white', 'border-indigo-500');
+            });
+            memFlipped = [];
+            memLock = false;
+          }, 700);
+        }
+      }
+    };
+
+    document.getElementById('restartMemoryBtn').addEventListener('click', initMemoryGame);
+    document.getElementById('memorySetSelect').addEventListener('change', initMemoryGame);
+
+    // ---------- Teacher Tools ----------
+    // 1. Student Picker & Groups
+    function getStudents() {
+      return document.getElementById('studentsListInput').value
+        .split('\n')
+        .map(s => s.trim())
+        .filter(Boolean);
+    }
+
+    document.getElementById('pickRandomStudentBtn').addEventListener('click', () => {
+      const list = getStudents();
+      if (list.length === 0) {
+        showToast('Оқушылар тізімі бос!');
+        return;
+      }
+      const chosen = list[Math.floor(Math.random() * list.length)];
+      playTone(680, 0.16);
+      document.getElementById('studentToolOutput').innerHTML = `
+        <div class="text-center">
+          <div class="text-xs text-indigo-600 font-semibold uppercase">Таңдалған оқушы</div>
+          <div class="text-xl font-extrabold text-slate-900 mt-0.5">🌟 ${chosen}</div>
+        </div>
+      `;
+    });
+
+    document.getElementById('splitGroupsBtn').addEventListener('click', () => {
+      const list = getStudents().sort(() => Math.random() - 0.5);
+      const count = parseInt(document.getElementById('groupCountSelect').value, 10);
+      if (list.length < count) {
+        showToast('Оқушы саны топ санынан аз!');
+        return;
+      }
+      const groups = Array.from({ length: count }, () => []);
+      list.forEach((student, idx) => groups[idx % count].push(student));
+      playTone(580, 0.12);
+      document.getElementById('studentToolOutput').innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full">
+          ${groups.map((g, i) => `
+            <div class="bg-white p-2.5 rounded-lg border border-slate-200 text-xs">
+              <div class="font-bold text-indigo-700 mb-1">${i + 1}-топ (${g.length})</div>
+              <div class="text-slate-700">${g.join(', ')}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    });
+
+    // 2. Classroom Timer
+    let timerSeconds = 300;
+    let timerInterval = null;
+
+    function updateTimerUI() {
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+      const s = String(timerSeconds % 60).padStart(2, '0');
+      document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+    }
+
+    document.querySelectorAll('.timer-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerSeconds = parseInt(btn.dataset.min, 10) * 60;
+        document.getElementById('timerStatus').textContent = 'Дайын';
+        updateTimerUI();
+      });
+    });
+
+    document.getElementById('timerStartBtn').addEventListener('click', () => {
+      if (timerInterval || timerSeconds <= 0) return;
+      document.getElementById('timerStatus').textContent = 'Жүріп жатыр...';
+      timerInterval = setInterval(() => {
+        timerSeconds--;
+        updateTimerUI();
+        if (timerSeconds <= 0) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          document.getElementById('timerStatus').textContent = 'Уақыт аяқталды!';
+          playTone(880, 0.4);
+          showToast('Таймер аяқталды!');
+        }
+      }, 1000);
+    });
+
+    document.getElementById('timerPauseBtn').addEventListener('click', () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      document.getElementById('timerStatus').textContent = 'Кідіртілді';
+    });
+
+    document.getElementById('timerResetBtn').addEventListener('click', () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerSeconds = 300;
+      document.getElementById('timerStatus').textContent = 'Дайын';
+      updateTimerUI();
+    });
+
+    // 3. Grade Calculator
+    function calculateGrade() {
+      const earned = parseFloat(document.getElementById('calcEarned').value) || 0;
+      const max = Math.max(1, parseFloat(document.getElementById('calcMax').value) || 1);
+      const pct = Math.min(100, Math.max(0, (earned / max) * 100));
+      const tenPoint = Math.round(pct / 10);
+      let label = '«2» — Қанағаттанарлықсыз';
+      if (pct >= 85) label = '«5» — Өте жақсы';
+      else if (pct >= 65) label = '«4» — Жақсы';
+      else if (pct >= 40) label = '«3» — Қанағаттанарлық';
+
+      document.getElementById('calcPercent').textContent = pct.toFixed(1) + '%';
+      document.getElementById('calcGradeText').textContent = `${tenPoint} балл (${label})`;
+    }
+
+    function calculateTerm() {
+      const fo = parseFloat(document.getElementById('termFo').value) || 0;
+      const bjb = parseFloat(document.getElementById('termBjb').value) || 0;
+      const tjb = parseFloat(document.getElementById('termTjb').value) || 0;
+      const total = fo * 0.25 + bjb * 0.25 + tjb * 0.5;
+      let mark = '«2» (Қанағаттанарлықсыз)';
+      if (total >= 85) mark = '«5» (Өте жақсы)';
+      else if (total >= 65) mark = '«4» (Жақсы)';
+      else if (total >= 40) mark = '«3» (Қанағаттанарлық)';
+      document.getElementById('termResult').textContent = `${total.toFixed(1)}% — ${mark}`;
+    }
+
+    ['calcEarned', 'calcMax'].forEach(id => document.getElementById(id).addEventListener('input', calculateGrade));
+    ['termFo', 'termBjb', 'termTjb'].forEach(id => document.getElementById(id).addEventListener('input', calculateTerm));
+
+    // 4. Reflection Board
+    const refCounts = { green: 0, yellow: 0, red: 0 };
+
+    function updateReflectionUI() {
+      const total = refCounts.green + refCounts.yellow + refCounts.red;
+      document.getElementById('refGreenCount').textContent = refCounts.green;
+      document.getElementById('refYellowCount').textContent = refCounts.yellow;
+      document.getElementById('refRedCount').textContent = refCounts.red;
+      document.getElementById('refSummaryText').textContent = `${total} оқушы белгіледі`;
+
+      const gp = total ? (refCounts.green / total) * 100 : 0;
+      const yp = total ? (refCounts.yellow / total) * 100 : 0;
+      const rp = total ? (refCounts.red / total) * 100 : 0;
+      document.getElementById('refBarGreen').style.width = gp + '%';
+      document.getElementById('refBarYellow').style.width = yp + '%';
+      document.getElementById('refBarRed').style.width = rp + '%';
+    }
+
+    document.querySelectorAll('.reflection-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        refCounts[btn.dataset.color]++;
+        playTone(620, 0.08);
+        updateReflectionUI();
+      });
+    });
+
+    document.getElementById('resetReflectionBtn').addEventListener('click', () => {
+      refCounts.green = 0;
+      refCounts.yellow = 0;
+      refCounts.red = 0;
+      updateReflectionUI();
+    });
+
+    // ---------- Init ----------
+    window.addEventListener('DOMContentLoaded', () => {
+      saveState();
+      renderKmj();
+      renderTasks();
+      drawWheel();
+      initMemoryGame();
+      calculateGrade();
+      calculateTerm();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
